@@ -1,0 +1,105 @@
+import { Search, Bell, LogOut, Sparkles } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { BrandMark } from "@/components/brand-mark";
+import { useAuth } from "@/hooks/use-auth";
+
+export function Topbar({ onUpgrade }: { onUpgrade: () => void }) {
+  const { user, logout, downgrade } = useAuth();
+  const navigate = useNavigate();
+  const isPro = user?.tier === "pro";
+  const initials = (user?.name || "U").slice(0, 2).toUpperCase();
+
+  return (
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur">
+      <BrandMark />
+      <div className="ml-4 hidden text-[11px] uppercase tracking-[0.18em] text-muted-foreground md:flex md:items-center md:gap-2">
+        <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_6px_var(--primary)]" />
+        Live
+      </div>
+
+      <div className="relative ml-2 hidden flex-1 max-w-xl md:block">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder="Search sites, operators, commodities, articles…"
+          className="h-9 pl-9 pr-16 bg-card border-border"
+        />
+        <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+          ⌘K
+        </kbd>
+      </div>
+
+      <div className="ml-auto flex items-center gap-2">
+        {isPro ? (
+          <Badge className="bg-accent/15 text-accent border-accent/30 border hover:bg-accent/15">
+            <Sparkles className="mr-1 h-3 w-3" /> Pro
+          </Badge>
+        ) : (
+          <>
+            <Badge variant="outline" className="border-border text-muted-foreground">
+              Free
+            </Badge>
+            <Button
+              size="sm"
+              onClick={onUpgrade}
+              className="h-8 bg-accent text-accent-foreground hover:bg-accent/90"
+            >
+              <Sparkles className="mr-1 h-3.5 w-3.5" /> Upgrade
+            </Button>
+          </>
+        )}
+
+        <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground">
+          <Bell className="h-[18px] w-[18px]" />
+        </Button>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="grid h-9 w-9 place-items-center rounded-full bg-secondary text-sm font-medium ring-1 ring-border hover:ring-primary/40">
+              <Avatar className="h-9 w-9">
+                <AvatarFallback className="bg-secondary text-foreground text-xs">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuLabel className="flex flex-col">
+              <span className="text-sm">{user?.name}</span>
+              <span className="text-xs font-normal text-muted-foreground">{user?.email}</span>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>Account settings</DropdownMenuItem>
+            <DropdownMenuItem>Billing</DropdownMenuItem>
+            {isPro && (
+              <DropdownMenuItem onSelect={() => downgrade()}>
+                Switch to Free (demo)
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={() => {
+                logout();
+                navigate({ to: "/" });
+              }}
+              className="text-destructive focus:text-destructive"
+            >
+              <LogOut className="mr-2 h-4 w-4" /> Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </header>
+  );
+}

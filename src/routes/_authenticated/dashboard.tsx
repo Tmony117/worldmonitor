@@ -118,12 +118,13 @@ function Dashboard() {
 }
 
 function PanelsSkeleton() {
+  const spans = ["md:col-span-3", "md:col-span-5", "md:col-span-2", "md:col-span-2"];
   return (
     <div className="grid grid-cols-12 gap-3">
-      {[3, 5, 2, 2].map((span, i) => (
+      {spans.map((span, i) => (
         <div
           key={i}
-          className={`col-span-12 md:col-span-${span} h-[148px] animate-pulse rounded-xl border border-border bg-card/60`}
+          className={`col-span-12 ${span} h-[148px] animate-pulse rounded-xl border border-border bg-card/60`}
         />
       ))}
     </div>

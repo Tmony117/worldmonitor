@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { BrandMark } from "@/components/brand-mark";
+import { KpiChips } from "@/components/dashboard/KpiChips";
 import { useAuth } from "@/hooks/use-auth";
 
 export function Topbar({ onUpgrade }: { onUpgrade: () => void }) {
@@ -24,15 +25,19 @@ export function Topbar({ onUpgrade }: { onUpgrade: () => void }) {
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur">
       <BrandMark />
-      <div className="ml-4 hidden text-[11px] uppercase tracking-[0.18em] text-muted-foreground md:flex md:items-center md:gap-2">
+      <div className="ml-3 hidden text-[11px] uppercase tracking-[0.18em] text-muted-foreground md:flex md:items-center md:gap-2">
         <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_6px_var(--primary)]" />
         Live
       </div>
 
-      <div className="relative ml-2 hidden flex-1 max-w-xl md:block">
+      <div className="ml-4">
+        <KpiChips />
+      </div>
+
+      <div className="relative ml-3 hidden flex-1 max-w-sm md:block">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="Search sites, operators, commodities, articles…"
+          placeholder="Search sites, operators, articles…"
           className="h-9 pl-9 pr-16 bg-card border-border"
         />
         <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">

@@ -140,24 +140,6 @@ export function MapPanel({ selectedId, onSelect, activeCommodities, toggleCommod
         </Button>
       </div>
 
-      {/* Legend */}
-      <div className="absolute bottom-4 left-4 z-10 rounded-md border border-border bg-background/80 px-3 py-2 text-[11px] backdrop-blur">
-        <div className="mb-1.5 uppercase tracking-widest text-muted-foreground">Legend</div>
-        <div className="flex flex-col gap-1">
-          <Row color="rgba(255,255,255,.9)" label="Selected site (glow)" />
-          <Row color="var(--primary)" label="Producing operations" />
-          <Row color="var(--accent)" label="Development / restart" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Row({ color, label }: { color: string; label: string }) {
-  return (
-    <div className="flex items-center gap-2 text-foreground/80">
-      <span className="h-2 w-2 rounded-full" style={{ background: color }} />
-      {label}
     </div>
   );
 }

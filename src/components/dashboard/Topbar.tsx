@@ -68,6 +68,18 @@ export function Topbar({ onUpgrade, onToggleNews }: { onUpgrade: () => void; onT
           </>
         )}
 
+        {onToggleNews && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onToggleNews}
+            className="h-9 w-9 text-muted-foreground hover:text-foreground"
+            aria-label="Toggle newsroom"
+          >
+            <Newspaper className="h-[18px] w-[18px]" />
+          </Button>
+        )}
+
         <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground">
           <Bell className="h-[18px] w-[18px]" />
         </Button>

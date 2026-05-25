@@ -1,4 +1,5 @@
-import { Search, Bell, LogOut, Sparkles } from "lucide-react";
+import { Search, Bell, LogOut, Sparkles, Newspaper } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -16,11 +17,13 @@ import { BrandMark } from "@/components/brand-mark";
 import { KpiChips } from "@/components/dashboard/KpiChips";
 import { useAuth } from "@/hooks/use-auth";
 
-export function Topbar({ onUpgrade }: { onUpgrade: () => void }) {
+export function Topbar({ onUpgrade, onToggleNews }: { onUpgrade: () => void; onToggleNews?: () => void }) {
   const { user, logout, downgrade } = useAuth();
   const navigate = useNavigate();
-  const isPro = user?.tier === "pro";
-  const initials = (user?.name || "U").slice(0, 2).toUpperCase();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const isPro = mounted && user?.tier === "pro";
+  const initials = mounted ? (user?.name || "U").slice(0, 2).toUpperCase() : "";
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur">

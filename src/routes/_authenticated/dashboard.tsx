@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
 import { MapPanel } from "@/components/dashboard/MapPanel";
 import { NewsRail } from "@/components/dashboard/NewsRail";
-import { SiteDetailStrip } from "@/components/dashboard/SiteDetailStrip";
+import { SiteDetailPanel } from "@/components/dashboard/SiteDetailPanel";
 import { UpgradeDialog } from "@/components/dashboard/UpgradeDialog";
 import {
   FloatingCommodityCard,
@@ -14,7 +14,6 @@ import { StatusPanels } from "@/components/dashboard/StatusPanels";
 import {
   MapSkeleton,
   NewsSkeleton,
-  DetailSkeleton,
 } from "@/components/dashboard/skeletons";
 import { COMMODITIES, type Commodity } from "@/data/commodities";
 import type { MineralSite } from "@/data/sites";
@@ -37,10 +36,10 @@ function Dashboard() {
   const [selected, setSelected] = useState<MineralSite | null>(null);
   const [active, setActive] = useState<Set<Commodity>>(() => new Set(COMMODITIES));
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [newsOpen, setNewsOpen] = useState(false);
 
   const mapLoading = useFakeLoad(900);
   const newsLoading = useFakeLoad(1100);
-  const panelsLoading = useFakeLoad(700);
 
   const toggleCommodity = (c: Commodity) => {
     setActive((prev) => {
@@ -53,80 +52,74 @@ function Dashboard() {
 
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
-      <Topbar onUpgrade={() => setUpgradeOpen(true)} />
+      <Topbar onUpgrade={() => setUpgradeOpen(true)} onToggleNews={() => setNewsOpen((v) => !v)} />
 
       <div className="flex flex-1 overflow-hidden">
         <AppSidebar />
 
-        <main className="flex flex-1 gap-3 overflow-hidden p-3">
-          {/* Left: map + bottom panels */}
-          <section className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden">
-            <div className="relative min-h-0 flex-1">
-              {mapLoading ? (
-                <MapSkeleton />
-              ) : (
-                <>
-                  <MapPanel
-                    selectedId={selected?.id ?? null}
-                    onSelect={setSelected}
-                    activeCommodities={active}
-                    toggleCommodity={toggleCommodity}
-                  />
-                  {/* Floating overlay cards */}
-                  <div className="pointer-events-none absolute left-4 top-20 z-20 hidden md:block">
-                    <FloatingCommodityCard />
-                  </div>
-                  <div className="pointer-events-none absolute right-4 top-20 z-20 hidden md:block">
-                    <FloatingProductionCard />
-                  </div>
-                  {/* Detail strip floats over the map bottom when a site is picked */}
-                  {selected && (
-                    <div className="absolute inset-x-4 bottom-4 z-20">
-                      <div className="rounded-xl border border-border bg-card/85 shadow-2xl backdrop-blur-xl">
-                        <SiteDetailStrip
-                          site={selected}
-                          onClose={() => setSelected(null)}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-
-            <div className="shrink-0">
-              {panelsLoading ? <PanelsSkeleton /> : <StatusPanels />}
-            </div>
-          </section>
-
-          {/* Right: news rail */}
-          <aside className="hidden w-[340px] shrink-0 xl:block">
-            {newsLoading ? (
-              <div className="h-full rounded-lg border border-border bg-card">
-                <NewsSkeleton />
-              </div>
+        {/* Map as full-bleed background; everything else floats over it */}
+        <main className="relative flex-1 overflow-hidden p-3">
+          <div className="absolute inset-3 overflow-hidden rounded-2xl border border-border bg-card">
+            {mapLoading ? (
+              <MapSkeleton />
             ) : (
-              <NewsRail onUpgrade={() => setUpgradeOpen(true)} />
+              <MapPanel
+                selectedId={selected?.id ?? null}
+                onSelect={setSelected}
+                activeCommodities={active}
+                toggleCommodity={toggleCommodity}
+              />
             )}
-          </aside>
+            {/* Subtle vignette to lift floating UI */}
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(0,0,0,0.45)_100%)]" />
+          </div>
+
+          {/* Floating top-left card */}
+          <div className="pointer-events-none absolute left-6 top-20 z-20 hidden md:block">
+            <FloatingCommodityCard />
+          </div>
+
+          {/* Floating top-right card (hidden when detail panel is open) */}
+          {!selected && (
+            <div className="pointer-events-none absolute right-6 top-20 z-20 hidden md:block">
+              <FloatingProductionCard />
+            </div>
+          )}
+
+          {/* Detail panel slides in on right when site is selected */}
+          {selected && (
+            <div className="pointer-events-none absolute right-6 top-20 bottom-[200px] z-30 hidden md:block">
+              <SiteDetailPanel site={selected} onClose={() => setSelected(null)} />
+            </div>
+          )}
+
+          {/* Bottom floating status panels row */}
+          <div className="pointer-events-none absolute inset-x-6 bottom-6 z-20">
+            <div className="pointer-events-auto">
+              <StatusPanels />
+            </div>
+          </div>
+
+          {/* Slide-over news rail */}
+          {newsOpen && (
+            <>
+              <div
+                className="absolute inset-0 z-30 bg-black/30 backdrop-blur-[2px]"
+                onClick={() => setNewsOpen(false)}
+              />
+              <aside className="absolute right-3 top-3 bottom-3 z-40 w-[360px] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+                {newsLoading ? (
+                  <NewsSkeleton />
+                ) : (
+                  <NewsRail onUpgrade={() => setUpgradeOpen(true)} />
+                )}
+              </aside>
+            </>
+          )}
         </main>
       </div>
 
       <UpgradeDialog open={upgradeOpen} onOpenChange={setUpgradeOpen} />
-    </div>
-  );
-}
-
-function PanelsSkeleton() {
-  const spans = ["md:col-span-3", "md:col-span-5", "md:col-span-2", "md:col-span-2"];
-  return (
-    <div className="grid grid-cols-12 gap-3">
-      {spans.map((span, i) => (
-        <div
-          key={i}
-          className={`col-span-12 ${span} h-[148px] animate-pulse rounded-xl border border-border bg-card/60`}
-        />
-      ))}
     </div>
   );
 }

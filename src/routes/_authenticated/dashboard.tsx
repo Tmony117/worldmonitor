@@ -7,6 +7,11 @@ import { NewsRail } from "@/components/dashboard/NewsRail";
 import { SiteDetailStrip } from "@/components/dashboard/SiteDetailStrip";
 import { UpgradeDialog } from "@/components/dashboard/UpgradeDialog";
 import {
+  FloatingCommodityCard,
+  FloatingProductionCard,
+} from "@/components/dashboard/FloatingCards";
+import { StatusPanels } from "@/components/dashboard/StatusPanels";
+import {
   MapSkeleton,
   NewsSkeleton,
   DetailSkeleton,
@@ -35,7 +40,7 @@ function Dashboard() {
 
   const mapLoading = useFakeLoad(900);
   const newsLoading = useFakeLoad(1100);
-  const detailLoading = useFakeLoad(700);
+  const panelsLoading = useFakeLoad(700);
 
   const toggleCommodity = (c: Commodity) => {
     setActive((prev) => {
@@ -46,8 +51,6 @@ function Dashboard() {
     });
   };
 
-  const showDetail = selected !== null;
-
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       <Topbar onUpgrade={() => setUpgradeOpen(true)} />
@@ -56,32 +59,48 @@ function Dashboard() {
         <AppSidebar />
 
         <main className="flex flex-1 gap-3 overflow-hidden p-3">
-          {/* Left: map + detail */}
-          <section className="flex min-w-0 flex-1 flex-col gap-3">
-            <div className="min-h-0 flex-1">
+          {/* Left: map + bottom panels */}
+          <section className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden">
+            <div className="relative min-h-0 flex-1">
               {mapLoading ? (
                 <MapSkeleton />
               ) : (
-                <MapPanel
-                  selectedId={selected?.id ?? null}
-                  onSelect={setSelected}
-                  activeCommodities={active}
-                  toggleCommodity={toggleCommodity}
-                />
+                <>
+                  <MapPanel
+                    selectedId={selected?.id ?? null}
+                    onSelect={setSelected}
+                    activeCommodities={active}
+                    toggleCommodity={toggleCommodity}
+                  />
+                  {/* Floating overlay cards */}
+                  <div className="pointer-events-none absolute left-4 top-20 z-20 hidden md:block">
+                    <FloatingCommodityCard />
+                  </div>
+                  <div className="pointer-events-none absolute right-4 top-20 z-20 hidden md:block">
+                    <FloatingProductionCard />
+                  </div>
+                  {/* Detail strip floats over the map bottom when a site is picked */}
+                  {selected && (
+                    <div className="absolute inset-x-4 bottom-4 z-20">
+                      <div className="rounded-xl border border-border bg-card/85 shadow-2xl backdrop-blur-xl">
+                        <SiteDetailStrip
+                          site={selected}
+                          onClose={() => setSelected(null)}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </>
               )}
             </div>
 
-            <div className={"shrink-0 transition-all " + (showDetail || detailLoading ? "h-[112px]" : "h-0")}>
-              {detailLoading ? (
-                <DetailSkeleton />
-              ) : showDetail && selected ? (
-                <SiteDetailStrip site={selected} onClose={() => setSelected(null)} />
-              ) : null}
+            <div className="shrink-0">
+              {panelsLoading ? <PanelsSkeleton /> : <StatusPanels />}
             </div>
           </section>
 
           {/* Right: news rail */}
-          <aside className="hidden w-[360px] shrink-0 xl:block">
+          <aside className="hidden w-[340px] shrink-0 xl:block">
             {newsLoading ? (
               <div className="h-full rounded-lg border border-border bg-card">
                 <NewsSkeleton />
@@ -94,6 +113,19 @@ function Dashboard() {
       </div>
 
       <UpgradeDialog open={upgradeOpen} onOpenChange={setUpgradeOpen} />
+    </div>
+  );
+}
+
+function PanelsSkeleton() {
+  return (
+    <div className="grid grid-cols-12 gap-3">
+      {[3, 5, 2, 2].map((span, i) => (
+        <div
+          key={i}
+          className={`col-span-12 md:col-span-${span} h-[148px] animate-pulse rounded-xl border border-border bg-card/60`}
+        />
+      ))}
     </div>
   );
 }

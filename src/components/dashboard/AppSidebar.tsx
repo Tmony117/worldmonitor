@@ -19,7 +19,13 @@ const items = [
   { label: "Reports", icon: FileBarChart, to: "/dashboard" as const, pro: true },
 ];
 
-export function AppSidebar() {
+export function AppSidebar({
+  onOpenSettings,
+  onOpenHelp,
+}: {
+  onOpenSettings?: () => void;
+  onOpenHelp?: () => void;
+}) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
   const isPro = user?.tier === "pro";
@@ -59,15 +65,21 @@ export function AppSidebar() {
         <div className="mt-auto flex flex-col gap-1">
           <Tooltip>
             <TooltipTrigger asChild>
-              <button className="grid h-10 w-10 place-items-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground">
+              <button
+                onClick={onOpenHelp}
+                className="grid h-10 w-10 place-items-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+              >
                 <HelpCircle className="h-[18px] w-[18px]" />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right">Help</TooltipContent>
+            <TooltipContent side="right">Shortcuts</TooltipContent>
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <button className="grid h-10 w-10 place-items-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground">
+              <button
+                onClick={onOpenSettings}
+                className="grid h-10 w-10 place-items-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
+              >
                 <Settings className="h-[18px] w-[18px]" />
               </button>
             </TooltipTrigger>

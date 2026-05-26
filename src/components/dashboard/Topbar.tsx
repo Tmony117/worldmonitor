@@ -17,7 +17,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { KpiChips } from "@/components/dashboard/KpiChips";
 import { useAuth } from "@/hooks/use-auth";
 
-export function Topbar({ onUpgrade, onToggleNews }: { onUpgrade: () => void; onToggleNews?: () => void }) {
+export function Topbar({ onUpgrade, onToggleNews, onOpenSettings }: { onUpgrade: () => void; onToggleNews?: () => void; onOpenSettings?: () => void }) {
   const { user, logout, downgrade } = useAuth();
   const navigate = useNavigate();
   const [mounted, setMounted] = useState(false);

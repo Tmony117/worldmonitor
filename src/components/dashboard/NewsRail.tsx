@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -10,30 +11,121 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Play, Sparkles, Lock, ExternalLink, Clock, Newspaper } from "lucide-react";
+import {
+  Play,
+  Pause,
+  Sparkles,
+  Lock,
+  ExternalLink,
+  Clock,
+  Newspaper,
+  Search,
+  X,
+  Volume2,
+  Bookmark,
+  Share2,
+} from "lucide-react";
 import { NEWS, type NewsArticle } from "@/data/news";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
+import { BriefListSkeleton, VideoListSkeleton } from "./skeletons";
+import { toast } from "sonner";
 
-export function NewsRail({ onUpgrade }: { onUpgrade: () => void }) {
+export function NewsRail({
+  onUpgrade,
+  onClose,
+}: {
+  onUpgrade: () => void;
+  onClose?: () => void;
+}) {
   const { user } = useAuth();
   const isPro = user?.tier === "pro";
   const [openVideo, setOpenVideo] = useState<NewsArticle | null>(null);
+  const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<"briefs" | "video">("briefs");
+
+  // Per-tab skeleton: show on first mount + whenever tab switches
+  const [tabLoading, setTabLoading] = useState(true);
+  useEffect(() => {
+    setTabLoading(true);
+    const t = setTimeout(() => setTabLoading(false), 650);
+    return () => clearTimeout(t);
+  }, [tab]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return NEWS;
+    return NEWS.filter(
+      (a) =>
+        a.title.toLowerCase().includes(q) ||
+        a.commodity.toLowerCase().includes(q) ||
+        a.country.toLowerCase().includes(q) ||
+        a.source.toLowerCase().includes(q),
+    );
+  }, [query]);
+
+  const videoItems = filtered;
+  const briefItems = filtered;
 
   return (
-    <div className="flex h-full flex-col rounded-lg border border-border bg-card">
-      <div className="flex items-center justify-between border-b border-border px-3 py-2">
+    <div className="flex h-full flex-col bg-card">
+      <div className="flex items-center justify-between border-b border-border px-3 py-2.5">
         <div className="flex items-center gap-2">
-          <Newspaper className="h-4 w-4 text-accent" />
-          <div className="font-display text-sm font-semibold">Newsroom</div>
+          <div className="grid h-7 w-7 place-items-center rounded-md bg-accent/15 text-accent">
+            <Newspaper className="h-4 w-4" />
+          </div>
+          <div>
+            <div className="font-display text-sm font-semibold leading-none">Newsroom</div>
+            <div className="mt-0.5 flex items-center gap-1 text-[10px] uppercase tracking-widest text-muted-foreground">
+              <span className="h-1 w-1 rounded-full bg-primary shadow-[0_0_4px_var(--primary)]" />
+              {NEWS.length} stories · live
+            </div>
+          </div>
         </div>
-        <Badge variant="outline" className="border-border text-[10px] text-muted-foreground">
-          {NEWS.length} stories · live
-        </Badge>
+        <div className="flex items-center gap-1">
+          <Badge variant="outline" className="border-accent/40 bg-accent/10 text-[10px] text-accent">
+            AI
+          </Badge>
+          {onClose && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              className="h-7 w-7 text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
       </div>
 
-      <Tabs defaultValue="briefs" className="flex flex-1 flex-col overflow-hidden">
-        <TabsList className="m-2 grid grid-cols-2 bg-secondary">
+      {/* Search */}
+      <div className="border-b border-border/60 px-3 py-2">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search briefs, country, commodity…"
+            className="h-8 pl-8 text-xs"
+          />
+          {query && (
+            <button
+              onClick={() => setQuery("")}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <Tabs
+        value={tab}
+        onValueChange={(v) => setTab(v as "briefs" | "video")}
+        className="flex flex-1 flex-col overflow-hidden"
+      >
+        <TabsList className="mx-3 mt-2 grid grid-cols-2 bg-secondary">
           <TabsTrigger value="briefs" className="data-[state=active]:bg-background">
             <Sparkles className="mr-1.5 h-3.5 w-3.5" /> AI Briefs
           </TabsTrigger>
@@ -43,64 +135,61 @@ export function NewsRail({ onUpgrade }: { onUpgrade: () => void }) {
         </TabsList>
 
         <TabsContent value="briefs" className="m-0 flex-1 overflow-hidden">
-          <ScrollArea className="h-full">
-            <div className="space-y-2.5 p-3">
-              {NEWS.map((a) => (
-                <BriefCard
-                  key={a.id}
-                  article={a}
-                  locked={a.proOnly && !isPro}
-                  onUpgrade={onUpgrade}
-                />
-              ))}
-            </div>
-          </ScrollArea>
+          {tabLoading ? (
+            <BriefListSkeleton />
+          ) : briefItems.length === 0 ? (
+            <EmptyState label="No briefs match your search." />
+          ) : (
+            <ScrollArea className="h-full">
+              <div className="space-y-2.5 p-3">
+                {briefItems.map((a) => (
+                  <BriefCard
+                    key={a.id}
+                    article={a}
+                    locked={a.proOnly && !isPro}
+                    onUpgrade={onUpgrade}
+                  />
+                ))}
+              </div>
+            </ScrollArea>
+          )}
         </TabsContent>
 
         <TabsContent value="video" className="m-0 flex-1 overflow-hidden">
-          <ScrollArea className="h-full">
-            <div className="space-y-3 p-3">
-              {NEWS.map((a) => (
-                <VideoCard
-                  key={a.id}
-                  article={a}
-                  locked={a.proOnly && !isPro}
-                  onPlay={() => setOpenVideo(a)}
-                  onUpgrade={onUpgrade}
-                />
-              ))}
-            </div>
-          </ScrollArea>
+          {tabLoading ? (
+            <VideoListSkeleton />
+          ) : videoItems.length === 0 ? (
+            <EmptyState label="No videos match your search." />
+          ) : (
+            <ScrollArea className="h-full">
+              <div className="space-y-3 p-3">
+                {videoItems.map((a) => (
+                  <VideoCard
+                    key={a.id}
+                    article={a}
+                    locked={a.proOnly && !isPro}
+                    onPlay={() => setOpenVideo(a)}
+                    onUpgrade={onUpgrade}
+                  />
+                ))}
+              </div>
+            </ScrollArea>
+          )}
         </TabsContent>
       </Tabs>
 
-      <Dialog open={!!openVideo} onOpenChange={(o) => !o && setOpenVideo(null)}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="font-display">{openVideo?.title}</DialogTitle>
-            <DialogDescription>
-              {openVideo?.source} · {openVideo?.publishedAt}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="relative aspect-video overflow-hidden rounded-md bg-black">
-            {openVideo && (
-              <img
-                src={openVideo.videoThumb}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover opacity-60"
-              />
-            )}
-            <div className="absolute inset-0 grid place-items-center">
-              <div className="rounded-full bg-background/80 p-5 backdrop-blur">
-                <Play className="h-8 w-8 fill-foreground text-foreground" />
-              </div>
-            </div>
-            <div className="absolute bottom-3 left-3 rounded bg-background/80 px-2 py-1 text-[11px] uppercase tracking-widest text-muted-foreground backdrop-blur">
-              Demo playback · {openVideo?.durationSec}s
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <VideoPlayerDialog article={openVideo} onClose={() => setOpenVideo(null)} />
+    </div>
+  );
+}
+
+function EmptyState({ label }: { label: string }) {
+  return (
+    <div className="grid h-full place-items-center p-6 text-center">
+      <div className="space-y-2 text-muted-foreground">
+        <Search className="mx-auto h-5 w-5 opacity-60" />
+        <div className="text-xs">{label}</div>
+      </div>
     </div>
   );
 }
@@ -114,12 +203,15 @@ function BriefCard({
   locked: boolean;
   onUpgrade: () => void;
 }) {
+  const [saved, setSaved] = useState(false);
   return (
     <div className="group relative rounded-lg border border-border bg-background/60 p-3 transition-colors hover:border-primary/40">
       <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest">
         <Sparkles className="h-3 w-3 text-accent" />
         <span className="text-accent">AI Summary</span>
-        <span className="text-muted-foreground">· {article.commodity} · {article.country}</span>
+        <span className="text-muted-foreground">
+          · {article.commodity} · {article.country}
+        </span>
       </div>
       <div className="mt-1.5 text-sm font-medium leading-snug">{article.title}</div>
       <ul
@@ -134,14 +226,34 @@ function BriefCard({
       </ul>
       <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-2 text-[10px] uppercase tracking-widest text-muted-foreground">
         <span>{article.source}</span>
-        <span className="flex items-center gap-1">
-          <Clock className="h-2.5 w-2.5" /> {article.publishedAt}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1">
+            <Clock className="h-2.5 w-2.5" /> {article.publishedAt}
+          </span>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              setSaved((v) => !v);
+              toast.success(saved ? "Removed from saved" : "Saved to your reading list");
+            }}
+            className={cn(
+              "transition-colors hover:text-foreground",
+              saved && "text-accent",
+            )}
+            aria-label="Save brief"
+          >
+            <Bookmark className={cn("h-3 w-3", saved && "fill-current")} />
+          </button>
+        </div>
       </div>
 
       {locked && (
         <div className="absolute inset-0 grid place-items-center rounded-lg bg-card/70 backdrop-blur-[2px]">
-          <Button size="sm" onClick={onUpgrade} className="bg-accent text-accent-foreground hover:bg-accent/90">
+          <Button
+            size="sm"
+            onClick={onUpgrade}
+            className="bg-accent text-accent-foreground hover:bg-accent/90"
+          >
             <Lock className="mr-1.5 h-3.5 w-3.5" /> Unlock with Pro
           </Button>
         </div>
@@ -181,13 +293,23 @@ function VideoCard({
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/0 to-black/20" />
           <div className="absolute inset-0 grid place-items-center">
-            <div className="rounded-full bg-background/80 p-3 transition-transform group-hover:scale-110">
+            <div className="rounded-full bg-background/85 p-3 shadow-xl transition-transform group-hover:scale-110">
               {locked ? (
                 <Lock className="h-5 w-5 text-accent" />
               ) : (
                 <Play className="h-5 w-5 fill-foreground text-foreground" />
               )}
             </div>
+          </div>
+          <div className="absolute left-2 top-2 flex items-center gap-1">
+            <Badge className="border-0 bg-black/60 text-[10px] text-white backdrop-blur">
+              {article.commodity}
+            </Badge>
+            {article.proOnly && (
+              <Badge className="border-0 bg-accent text-[10px] text-accent-foreground">
+                Pro
+              </Badge>
+            )}
           </div>
           <div className="absolute bottom-2 right-2 rounded bg-background/80 px-1.5 py-0.5 font-mono text-[10px] backdrop-blur">
             {mm}:{ss}
@@ -204,5 +326,142 @@ function VideoCard({
         </div>
       </div>
     </div>
+  );
+}
+
+function VideoPlayerDialog({
+  article,
+  onClose,
+}: {
+  article: NewsArticle | null;
+  onClose: () => void;
+}) {
+  const [playing, setPlaying] = useState(true);
+  const [elapsed, setElapsed] = useState(0);
+  const tickRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!article) {
+      setElapsed(0);
+      setPlaying(true);
+      return;
+    }
+    setElapsed(0);
+    setPlaying(true);
+  }, [article?.id]);
+
+  useEffect(() => {
+    if (!article || !playing) return;
+    tickRef.current = window.setInterval(() => {
+      setElapsed((e) => {
+        if (e >= article.durationSec) {
+          setPlaying(false);
+          return article.durationSec;
+        }
+        return e + 1;
+      });
+    }, 1000);
+    return () => {
+      if (tickRef.current) window.clearInterval(tickRef.current);
+    };
+  }, [playing, article]);
+
+  if (!article) return null;
+  const pct = Math.min(100, (elapsed / article.durationSec) * 100);
+  const fmt = (s: number) =>
+    `${String(Math.floor(s / 60)).padStart(1, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+  return (
+    <Dialog open={!!article} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="font-display">{article.title}</DialogTitle>
+          <DialogDescription>
+            {article.source} · {article.publishedAt} · {article.country}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="relative aspect-video overflow-hidden rounded-md bg-black">
+          <img
+            src={article.videoThumb}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover opacity-70"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          <button
+            onClick={() => setPlaying((p) => !p)}
+            className="absolute inset-0 grid place-items-center"
+            aria-label={playing ? "Pause" : "Play"}
+          >
+            <div className="rounded-full bg-background/85 p-5 backdrop-blur transition-transform hover:scale-105">
+              {playing ? (
+                <Pause className="h-7 w-7 fill-foreground text-foreground" />
+              ) : (
+                <Play className="h-7 w-7 fill-foreground text-foreground" />
+              )}
+            </div>
+          </button>
+          {/* Controls bar */}
+          <div className="absolute inset-x-0 bottom-0 p-3">
+            <div className="h-1 overflow-hidden rounded-full bg-white/20">
+              <div
+                className="h-full bg-accent transition-[width] duration-1000 ease-linear"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <div className="mt-2 flex items-center justify-between text-[11px] text-white/85">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setPlaying((p) => !p)}
+                  className="rounded p-1 hover:bg-white/10"
+                  aria-label={playing ? "Pause" : "Play"}
+                >
+                  {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                </button>
+                <Volume2 className="h-3.5 w-3.5 opacity-80" />
+                <span className="font-mono">
+                  {fmt(elapsed)} / {fmt(article.durationSec)}
+                </span>
+              </div>
+              <span className="rounded bg-black/40 px-1.5 py-0.5 text-[10px] uppercase tracking-widest">
+                Demo playback
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* AI summary alongside */}
+        <div className="rounded-md border border-border/60 bg-background/50 p-3">
+          <div className="mb-1.5 flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-accent">
+            <Sparkles className="h-3 w-3" /> Key takeaways
+          </div>
+          <ul className="space-y-1.5 text-xs text-muted-foreground">
+            {article.summary.map((s, i) => (
+              <li key={i}>• {s}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="flex items-center justify-between">
+          <div className="text-[11px] text-muted-foreground">
+            {article.commodity} · {article.country}
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => toast.success("Link copied (demo)")}
+            >
+              <Share2 className="mr-1.5 h-3.5 w-3.5" /> Share
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => toast.success("Added to reading list")}
+            >
+              <Bookmark className="mr-1.5 h-3.5 w-3.5" /> Save
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }

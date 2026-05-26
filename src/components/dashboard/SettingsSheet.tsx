@@ -112,6 +112,8 @@ export function SettingsSheet({
               </div>
             </div>
           </TabsContent>
+
+          <TabsContent value="map" className="mt-4 space-y-3">
             <div className="space-y-2 rounded-md border border-border/60 bg-card/40 p-3">
               <Label className="text-sm">Map style</Label>
               <Select

@@ -85,7 +85,33 @@ export function SettingsSheet({
             <Toggle k="showVignette" label="Map vignette" hint="Subtle radial fade for legibility" />
           </TabsContent>
 
-          <TabsContent value="map" className="mt-4 space-y-3">
+          <TabsContent value="filters" className="mt-4 space-y-3">
+            <div className="rounded-md border border-border/60 bg-card/40 p-3">
+              <div className="mb-2 flex items-center justify-between">
+                <div>
+                  <Label className="text-sm">Commodity filter</Label>
+                  <p className="text-xs text-muted-foreground">Controls map markers.</p>
+                </div>
+                <div className="flex gap-2 text-xs">
+                  <button onClick={() => setAllCommodities?.(true)} className="text-primary hover:underline">All</button>
+                  <span className="text-muted-foreground">·</span>
+                  <button onClick={() => setAllCommodities?.(false)} className="text-muted-foreground hover:text-foreground">None</button>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-1">
+                {COMMODITIES.map((c) => {
+                  const checked = activeCommodities?.has(c) ?? false;
+                  return (
+                    <label key={c} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-secondary/60">
+                      <Checkbox checked={checked} onCheckedChange={() => toggleCommodity?.(c)} />
+                      <span className="h-2.5 w-2.5 rounded-sm" style={{ background: COMMODITY_COLORS[c] }} />
+                      <span>{c}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          </TabsContent>
             <div className="space-y-2 rounded-md border border-border/60 bg-card/40 p-3">
               <Label className="text-sm">Map style</Label>
               <Select

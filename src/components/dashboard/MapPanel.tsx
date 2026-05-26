@@ -3,7 +3,9 @@ import maplibregl from "maplibre-gl";
 import { SITES, type MineralSite } from "@/data/sites";
 import { COMMODITIES, COMMODITY_COLORS, type Commodity } from "@/data/commodities";
 import { Button } from "@/components/ui/button";
-import { Crosshair } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Crosshair, SlidersHorizontal, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -11,9 +13,10 @@ type Props = {
   onSelect: (s: MineralSite) => void;
   activeCommodities: Set<Commodity>;
   toggleCommodity: (c: Commodity) => void;
+  setAllCommodities?: (all: boolean) => void;
 };
 
-export function MapPanel({ selectedId, onSelect, activeCommodities, toggleCommodity }: Props) {
+export function MapPanel({ selectedId, onSelect, activeCommodities, toggleCommodity, setAllCommodities }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<Record<string, maplibregl.Marker>>({});
@@ -97,39 +100,101 @@ export function MapPanel({ selectedId, onSelect, activeCommodities, toggleCommod
     <div className="relative h-full w-full overflow-hidden rounded-lg border border-border bg-card">
       <div ref={containerRef} className="absolute inset-0" />
 
-      {/* Top filters */}
+      {/* Top filter bar — compact, non-clustered */}
       <div className="absolute left-4 top-4 right-4 z-10 flex items-start justify-between gap-3">
-        <div className="flex max-w-[70%] flex-wrap gap-1.5">
-          <div className="mr-1 flex items-center gap-1.5 rounded-md border border-border bg-background/80 px-2.5 py-1 text-[11px] uppercase tracking-widest text-muted-foreground backdrop-blur">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 rounded-md border border-border bg-background/80 px-2.5 py-1 text-[11px] uppercase tracking-widest text-muted-foreground backdrop-blur">
             <Crosshair className="h-3 w-3 text-primary" /> Mineral sites
           </div>
-          {COMMODITIES.map((c) => {
-            const active = activeCommodities.has(c);
-            return (
-              <button
-                key={c}
-                onClick={() => toggleCommodity(c)}
-                className={cn(
-                  "rounded-full border px-2.5 py-1 text-[11px] font-medium backdrop-blur transition-colors",
-                  active
-                    ? "border-transparent bg-foreground/90 text-background"
-                    : "border-border bg-background/60 text-muted-foreground hover:text-foreground",
-                )}
-                style={
-                  active
-                    ? { boxShadow: `inset 0 0 0 1px ${COMMODITY_COLORS[c]}` }
-                    : undefined
-                }
+
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 gap-1.5 border-border bg-background/70 backdrop-blur"
               >
-                <span
-                  className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle"
-                  style={{ background: COMMODITY_COLORS[c] }}
-                />
-                {c}
-              </button>
-            );
-          })}
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                Commodities
+                <span className="ml-1 rounded bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                  {activeCommodities.size}/{COMMODITIES.length}
+                </span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-64 p-2">
+              <div className="mb-2 flex items-center justify-between px-1.5">
+                <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                  Filter by commodity
+                </div>
+                <div className="flex gap-1">
+                  <button
+                    onClick={() => setAllCommodities?.(true)}
+                    className="text-[10px] text-primary hover:underline"
+                  >
+                    All
+                  </button>
+                  <span className="text-muted-foreground">·</span>
+                  <button
+                    onClick={() => setAllCommodities?.(false)}
+                    className="text-[10px] text-muted-foreground hover:text-foreground"
+                  >
+                    None
+                  </button>
+                </div>
+              </div>
+              <div className="max-h-72 space-y-0.5 overflow-y-auto">
+                {COMMODITIES.map((c) => {
+                  const checked = activeCommodities.has(c);
+                  return (
+                    <label
+                      key={c}
+                      className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-1.5 py-1.5 text-xs hover:bg-secondary/70"
+                    >
+                      <span className="flex items-center gap-2">
+                        <Checkbox
+                          checked={checked}
+                          onCheckedChange={() => toggleCommodity(c)}
+                        />
+                        <span
+                          className="h-2.5 w-2.5 rounded-sm"
+                          style={{ background: COMMODITY_COLORS[c] }}
+                        />
+                        {c}
+                      </span>
+                      {checked && <Check className="h-3 w-3 text-primary" />}
+                    </label>
+                  );
+                })}
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          {/* Active chips — capped at 3, then +N */}
+          <div className="hidden items-center gap-1 md:flex">
+            {Array.from(activeCommodities)
+              .slice(0, 3)
+              .map((c) => (
+                <button
+                  key={c}
+                  onClick={() => toggleCommodity(c)}
+                  className="group flex items-center gap-1 rounded-full border border-border bg-background/70 px-2 py-0.5 text-[10px] backdrop-blur hover:border-destructive/40"
+                  title={`Remove ${c}`}
+                >
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{ background: COMMODITY_COLORS[c] }}
+                  />
+                  {c}
+                </button>
+              ))}
+            {activeCommodities.size > 3 && (
+              <span className="rounded-full border border-border bg-background/70 px-2 py-0.5 font-mono text-[10px] text-muted-foreground backdrop-blur">
+                +{activeCommodities.size - 3}
+              </span>
+            )}
+          </div>
         </div>
+
         <Button
           size="sm"
           variant="outline"
@@ -139,7 +204,6 @@ export function MapPanel({ selectedId, onSelect, activeCommodities, toggleCommod
           Reset view
         </Button>
       </div>
-
     </div>
   );
 }

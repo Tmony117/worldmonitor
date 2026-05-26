@@ -70,10 +70,11 @@ export function SettingsSheet({
         </SheetHeader>
 
         <Tabs defaultValue="layout" className="mt-4">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="layout">Layout</TabsTrigger>
-            <TabsTrigger value="map">Map & data</TabsTrigger>
-            <TabsTrigger value="prefs">Preferences</TabsTrigger>
+            <TabsTrigger value="filters">Filters</TabsTrigger>
+            <TabsTrigger value="map">Map</TabsTrigger>
+            <TabsTrigger value="prefs">Prefs</TabsTrigger>
           </TabsList>
 
           <TabsContent value="layout" className="mt-4 space-y-2">

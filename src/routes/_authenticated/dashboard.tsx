@@ -141,11 +141,11 @@ function Dashboard() {
                 className="absolute inset-0 z-30 bg-black/30 backdrop-blur-[2px]"
                 onClick={() => setNewsOpen(false)}
               />
-              <aside className="absolute right-3 top-3 bottom-3 z-40 w-[360px] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+              <aside className="absolute right-3 top-3 bottom-3 z-40 w-[380px] max-w-[92vw] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
                 {newsLoading ? (
                   <NewsSkeleton />
                 ) : (
-                  <NewsRail onUpgrade={() => setUpgradeOpen(true)} />
+                  <NewsRail onUpgrade={() => setUpgradeOpen(true)} onClose={() => setNewsOpen(false)} />
                 )}
               </aside>
             </>
@@ -154,7 +154,13 @@ function Dashboard() {
       </div>
 
       <UpgradeDialog open={upgradeOpen} onOpenChange={setUpgradeOpen} />
-      <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
+      <SettingsSheet
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        activeCommodities={active}
+        toggleCommodity={toggleCommodity}
+        setAllCommodities={setAllCommodities}
+      />
       <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
     </div>
   );

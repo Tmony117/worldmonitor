@@ -100,7 +100,8 @@ export function Topbar({ onUpgrade, onToggleNews, onOpenSettings }: { onUpgrade:
               <span className="text-xs font-normal text-muted-foreground">{user?.email}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Account settings</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onOpenSettings?.()}>Account settings</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onOpenSettings?.()}>Dashboard preferences</DropdownMenuItem>
             <DropdownMenuItem>Billing</DropdownMenuItem>
             {isPro && (
               <DropdownMenuItem onSelect={() => downgrade()}>

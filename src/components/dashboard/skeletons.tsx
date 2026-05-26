@@ -41,6 +41,47 @@ export function NewsSkeleton() {
   );
 }
 
+export function BriefListSkeleton() {
+  return (
+    <div className="space-y-2.5 p-3">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <div key={i} className="rounded-lg border border-border bg-background/60 p-3">
+          <Skeleton className="h-2.5 w-24" />
+          <Skeleton className="mt-2 h-4 w-11/12" />
+          <div className="mt-3 space-y-1.5">
+            <Skeleton className="h-2.5 w-full" />
+            <Skeleton className="h-2.5 w-10/12" />
+            <Skeleton className="h-2.5 w-8/12" />
+          </div>
+          <div className="mt-3 flex items-center justify-between">
+            <Skeleton className="h-2.5 w-16" />
+            <Skeleton className="h-2.5 w-12" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function VideoListSkeleton() {
+  return (
+    <div className="space-y-3 p-3">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="overflow-hidden rounded-lg border border-border bg-background/60">
+          <Skeleton className="aspect-video w-full rounded-none" />
+          <div className="space-y-2 p-3">
+            <Skeleton className="h-4 w-5/6" />
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-2.5 w-20" />
+              <Skeleton className="h-2.5 w-16" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function DetailSkeleton() {
   return (
     <div className="flex h-full items-center gap-6 px-5">

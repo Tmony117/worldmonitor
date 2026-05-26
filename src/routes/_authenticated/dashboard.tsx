@@ -6,17 +6,17 @@ import { MapPanel } from "@/components/dashboard/MapPanel";
 import { NewsRail } from "@/components/dashboard/NewsRail";
 import { SiteDetailPanel } from "@/components/dashboard/SiteDetailPanel";
 import { UpgradeDialog } from "@/components/dashboard/UpgradeDialog";
+import { SettingsSheet } from "@/components/dashboard/SettingsSheet";
+import { ShortcutsDialog } from "@/components/dashboard/ShortcutsDialog";
 import {
   FloatingCommodityCard,
   FloatingProductionCard,
 } from "@/components/dashboard/FloatingCards";
 import { StatusPanels } from "@/components/dashboard/StatusPanels";
-import {
-  MapSkeleton,
-  NewsSkeleton,
-} from "@/components/dashboard/skeletons";
+import { MapSkeleton, NewsSkeleton } from "@/components/dashboard/skeletons";
 import { COMMODITIES, type Commodity } from "@/data/commodities";
 import type { MineralSite } from "@/data/sites";
+import { useDashboardSettings } from "@/hooks/use-dashboard-settings";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — AfriMin" }] }),
@@ -37,9 +37,32 @@ function Dashboard() {
   const [active, setActive] = useState<Set<Commodity>>(() => new Set(COMMODITIES));
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [newsOpen, setNewsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
+  const { settings } = useDashboardSettings();
   const mapLoading = useFakeLoad(900);
   const newsLoading = useFakeLoad(1100);
+
+  // Keyboard shortcuts: "," opens settings, "?" opens shortcuts
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      if (target?.isContentEditable) return;
+      if (e.key === ",") {
+        e.preventDefault();
+        setSettingsOpen((v) => !v);
+      } else if (e.key === "?" || (e.shiftKey && e.key === "/")) {
+        e.preventDefault();
+        setHelpOpen((v) => !v);
+      } else if (e.key === "Escape") {
+        setSelected(null);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
 
   const toggleCommodity = (c: Commodity) => {
     setActive((prev) => {
@@ -52,12 +75,18 @@ function Dashboard() {
 
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
-      <Topbar onUpgrade={() => setUpgradeOpen(true)} onToggleNews={() => setNewsOpen((v) => !v)} />
+      <Topbar
+        onUpgrade={() => setUpgradeOpen(true)}
+        onToggleNews={() => setNewsOpen((v) => !v)}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
 
       <div className="flex flex-1 overflow-hidden">
-        <AppSidebar />
+        <AppSidebar
+          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenHelp={() => setHelpOpen(true)}
+        />
 
-        {/* Map as full-bleed background; everything else floats over it */}
         <main className="relative flex-1 overflow-hidden p-3">
           <div className="absolute inset-3 overflow-hidden rounded-2xl border border-border bg-card">
             {mapLoading ? (
@@ -70,37 +99,37 @@ function Dashboard() {
                 toggleCommodity={toggleCommodity}
               />
             )}
-            {/* Subtle vignette to lift floating UI */}
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(0,0,0,0.45)_100%)]" />
+            {settings.showVignette && (
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(0,0,0,0.45)_100%)]" />
+            )}
           </div>
 
-          {/* Floating top-left card */}
-          <div className="pointer-events-none absolute left-6 top-20 z-20 hidden md:block">
-            <FloatingCommodityCard />
-          </div>
+          {settings.showCommodityCard && (
+            <div className="pointer-events-none absolute left-6 top-20 z-20 hidden md:block">
+              <FloatingCommodityCard />
+            </div>
+          )}
 
-          {/* Floating top-right card (hidden when detail panel is open) */}
-          {!selected && (
+          {settings.showProductionCard && !selected && (
             <div className="pointer-events-none absolute right-6 top-20 z-20 hidden md:block">
               <FloatingProductionCard />
             </div>
           )}
 
-          {/* Detail panel slides in on right when site is selected */}
           {selected && (
             <div className="pointer-events-none absolute right-6 top-20 bottom-[200px] z-30 hidden md:block">
               <SiteDetailPanel site={selected} onClose={() => setSelected(null)} />
             </div>
           )}
 
-          {/* Bottom floating status panels row */}
-          <div className="pointer-events-none absolute inset-x-6 bottom-6 z-20">
-            <div className="pointer-events-auto">
-              <StatusPanels />
+          {settings.showStatusPanels && (
+            <div className="pointer-events-none absolute inset-x-6 bottom-6 z-20">
+              <div className="pointer-events-auto">
+                <StatusPanels />
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Slide-over news rail */}
           {newsOpen && (
             <>
               <div
@@ -120,6 +149,8 @@ function Dashboard() {
       </div>
 
       <UpgradeDialog open={upgradeOpen} onOpenChange={setUpgradeOpen} />
+      <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
+      <ShortcutsDialog open={helpOpen} onOpenChange={setHelpOpen} />
     </div>
   );
 }

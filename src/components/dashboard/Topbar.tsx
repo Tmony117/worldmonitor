@@ -16,8 +16,10 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { BrandMark } from "@/components/brand-mark";
 import { KpiChips } from "@/components/dashboard/KpiChips";
 import { useAuth } from "@/hooks/use-auth";
+import { useDashboardSettings } from "@/hooks/use-dashboard-settings";
 
 export function Topbar({ onUpgrade, onToggleNews, onOpenSettings }: { onUpgrade: () => void; onToggleNews?: () => void; onOpenSettings?: () => void }) {
+  const { settings } = useDashboardSettings();
   const { user, logout, downgrade } = useAuth();
   const navigate = useNavigate();
   const [mounted, setMounted] = useState(false);
@@ -33,9 +35,11 @@ export function Topbar({ onUpgrade, onToggleNews, onOpenSettings }: { onUpgrade:
         Live
       </div>
 
-      <div className="ml-4">
-        <KpiChips />
-      </div>
+      {settings.showKpis && (
+        <div className="ml-4">
+          <KpiChips />
+        </div>
+      )}
 
       <div className="relative ml-3 hidden flex-1 max-w-sm md:block">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

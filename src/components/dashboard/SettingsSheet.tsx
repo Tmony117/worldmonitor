@@ -12,16 +12,24 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from "@/components/ui/checkbox";
 import { RotateCcw, Settings as SettingsIcon } from "lucide-react";
 import { useDashboardSettings, type DashboardSettings } from "@/hooks/use-dashboard-settings";
+import { COMMODITIES, COMMODITY_COLORS, type Commodity } from "@/data/commodities";
 import { toast } from "sonner";
 
 export function SettingsSheet({
   open,
   onOpenChange,
+  activeCommodities,
+  toggleCommodity,
+  setAllCommodities,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
+  activeCommodities?: Set<Commodity>;
+  toggleCommodity?: (c: Commodity) => void;
+  setAllCommodities?: (all: boolean) => void;
 }) {
   const { settings, update, reset } = useDashboardSettings();
 

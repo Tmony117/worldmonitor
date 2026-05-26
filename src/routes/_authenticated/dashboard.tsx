@@ -73,6 +73,10 @@ function Dashboard() {
     });
   };
 
+  const setAllCommodities = (all: boolean) => {
+    setActive(all ? new Set(COMMODITIES) : new Set());
+  };
+
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       <Topbar
@@ -97,6 +101,7 @@ function Dashboard() {
                 onSelect={setSelected}
                 activeCommodities={active}
                 toggleCommodity={toggleCommodity}
+                setAllCommodities={setAllCommodities}
               />
             )}
             {settings.showVignette && (

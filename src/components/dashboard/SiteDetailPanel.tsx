@@ -31,7 +31,7 @@ export function SiteDetailPanel({
   );
 
   return (
-    <div className="pointer-events-auto flex h-full w-[360px] flex-col overflow-hidden rounded-2xl border border-border/70 bg-card/90 shadow-2xl backdrop-blur-xl">
+    <div className="pointer-events-auto flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card/90 shadow-2xl backdrop-blur-xl">
       {/* Header */}
       <div className="relative shrink-0 border-b border-border/60 p-4">
         <div

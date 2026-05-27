@@ -12,7 +12,7 @@ export type PanelId =
   | "alerts"
   | "site";
 
-export const DEFAULT_LAYOUT: Layout[] = [
+export const DEFAULT_LAYOUT: LayoutItem[] = [
   { i: "commodity", x: 0, y: 0, w: 3, h: 5, minW: 2, minH: 4 },
   { i: "production", x: 9, y: 0, w: 3, h: 5, minW: 2, minH: 4 },
   { i: "site", x: 8, y: 5, w: 4, h: 11, minW: 3, minH: 6 },
@@ -25,12 +25,12 @@ export const DEFAULT_LAYOUT: Layout[] = [
 export const COLS = 12;
 export const ROW_HEIGHT = 36;
 
-function read(): Layout[] {
+function read(): LayoutItem[] {
   if (typeof window === "undefined") return DEFAULT_LAYOUT;
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return DEFAULT_LAYOUT;
-    const parsed = JSON.parse(raw) as Layout[];
+    const parsed = JSON.parse(raw) as LayoutItem[];
     // Merge so newly added panels still appear with defaults
     const known = new Map(parsed.map((l) => [l.i, l]));
     return DEFAULT_LAYOUT.map((d) => known.get(d.i) ?? d);
@@ -40,7 +40,7 @@ function read(): Layout[] {
 }
 
 export function useDashboardLayout() {
-  const [layout, setLayout] = useState<Layout[]>(() => read());
+  const [layout, setLayout] = useState<LayoutItem[]>(() => read());
 
   useEffect(() => {
     const sync = () => setLayout(read());
@@ -48,7 +48,7 @@ export function useDashboardLayout() {
     return () => window.removeEventListener("afrimin.dash.grid.change", sync);
   }, []);
 
-  const save = useCallback((next: Layout[]) => {
+  const save = useCallback((next: LayoutItem[]) => {
     setLayout(next);
     try {
       localStorage.setItem(KEY, JSON.stringify(next));

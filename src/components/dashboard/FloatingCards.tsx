@@ -67,7 +67,7 @@ export function FloatingCommodityCard() {
 
 export function FloatingProductionCard() {
   return (
-    <div className="pointer-events-auto w-[260px] rounded-2xl border border-border/70 bg-card/85 p-4 shadow-2xl backdrop-blur-xl">
+    <div className="pointer-events-auto flex h-full w-full flex-col rounded-2xl border border-border/70 bg-card/85 p-4 shadow-2xl backdrop-blur-xl">
       <div className="flex items-start justify-between">
         <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
           Production index

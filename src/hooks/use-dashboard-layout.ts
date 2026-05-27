@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { Layout } from "react-grid-layout";
+import type { LayoutItem, Layout } from "react-grid-layout";
 
 const KEY = "afrimin.dash.grid.v1";
 

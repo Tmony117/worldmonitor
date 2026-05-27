@@ -48,10 +48,11 @@ export function useDashboardLayout() {
     return () => window.removeEventListener("afrimin.dash.grid.change", sync);
   }, []);
 
-  const save = useCallback((next: LayoutItem[]) => {
-    setLayout(next);
+  const save = useCallback((next: Layout) => {
+    const copy = next.map((l) => ({ ...l }));
+    setLayout(copy);
     try {
-      localStorage.setItem(KEY, JSON.stringify(next));
+      localStorage.setItem(KEY, JSON.stringify(copy));
     } catch {
       /* ignore */
     }

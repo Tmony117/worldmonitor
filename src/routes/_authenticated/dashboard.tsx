@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
-import { MapPanel } from "@/components/dashboard/MapPanel";
+import { MapBackground } from "@/components/dashboard/MapBackground";
 import { NewsRail } from "@/components/dashboard/NewsRail";
 import { SiteDetailPanel } from "@/components/dashboard/SiteDetailPanel";
 import { UpgradeDialog } from "@/components/dashboard/UpgradeDialog";
@@ -12,11 +12,22 @@ import {
   FloatingCommodityCard,
   FloatingProductionCard,
 } from "@/components/dashboard/FloatingCards";
-import { StatusPanels } from "@/components/dashboard/StatusPanels";
-import { MapSkeleton, NewsSkeleton } from "@/components/dashboard/skeletons";
-import { COMMODITIES, type Commodity } from "@/data/commodities";
+import {
+  StatusOverviewPanel,
+  ShipmentsPanel,
+  MarketHealthPanel,
+  AlertsPanel,
+} from "@/components/dashboard/StatusPanels";
+import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
+import { NewsSkeleton } from "@/components/dashboard/skeletons";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
+import { SlidersHorizontal, Check, RotateCcw, Sun, Moon } from "lucide-react";
+import { COMMODITIES, COMMODITY_COLORS, type Commodity } from "@/data/commodities";
 import type { MineralSite } from "@/data/sites";
 import { useDashboardSettings } from "@/hooks/use-dashboard-settings";
+import { useDashboardLayout, type PanelId } from "@/hooks/use-dashboard-layout";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — AfriMin" }] }),
@@ -39,12 +50,12 @@ function Dashboard() {
   const [newsOpen, setNewsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [mapMode, setMapMode] = useState<"dark" | "light">("dark");
 
   const { settings } = useDashboardSettings();
-  const mapLoading = useFakeLoad(900);
+  const { reset: resetLayout } = useDashboardLayout();
   const newsLoading = useFakeLoad(1100);
 
-  // Keyboard shortcuts: "," opens settings, "?" opens shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -77,6 +88,20 @@ function Dashboard() {
     setActive(all ? new Set(COMMODITIES) : new Set());
   };
 
+  const panels = useMemo(() => {
+    const list: { id: PanelId; render: () => React.ReactNode }[] = [];
+    if (settings.showCommodityCard) list.push({ id: "commodity", render: () => <FloatingCommodityCard /> });
+    if (settings.showProductionCard) list.push({ id: "production", render: () => <FloatingProductionCard /> });
+    if (selected) list.push({ id: "site", render: () => <SiteDetailPanel site={selected} onClose={() => setSelected(null)} /> });
+    if (settings.showStatusPanels) {
+      list.push({ id: "status", render: () => <StatusOverviewPanel /> });
+      list.push({ id: "shipments", render: () => <ShipmentsPanel /> });
+      list.push({ id: "market", render: () => <MarketHealthPanel /> });
+      list.push({ id: "alerts", render: () => <AlertsPanel /> });
+    }
+    return list;
+  }, [settings.showCommodityCard, settings.showProductionCard, settings.showStatusPanels, selected]);
+
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       <Topbar
@@ -91,62 +116,93 @@ function Dashboard() {
           onOpenHelp={() => setHelpOpen(true)}
         />
 
-        <main className="relative flex-1 overflow-hidden p-3">
-          <div className="absolute inset-3 overflow-hidden rounded-2xl border border-border bg-card">
-            {mapLoading ? (
-              <MapSkeleton />
-            ) : (
-              <MapPanel
-                selectedId={selected?.id ?? null}
-                onSelect={setSelected}
-                activeCommodities={active}
-                toggleCommodity={toggleCommodity}
-                setAllCommodities={setAllCommodities}
-              />
-            )}
-            {settings.showVignette && (
-              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(0,0,0,0.45)_100%)]" />
-            )}
+        <main className="relative flex-1 overflow-hidden">
+          {/* Map as page background */}
+          <MapBackground
+            selectedId={selected?.id ?? null}
+            onSelect={setSelected}
+            activeCommodities={active}
+            variant={mapMode}
+            showVignette={settings.showVignette}
+          />
+
+          {/* Floating top toolbar */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-4">
+            <div className="pointer-events-auto flex items-center gap-2">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button size="sm" variant="outline" className="h-8 gap-1.5 border-border bg-background/70 backdrop-blur">
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                    Commodities
+                    <span className="ml-1 rounded bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                      {active.size}/{COMMODITIES.length}
+                    </span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-64 p-2">
+                  <div className="mb-2 flex items-center justify-between px-1.5">
+                    <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Filter by commodity</div>
+                    <div className="flex gap-1">
+                      <button onClick={() => setAllCommodities(true)} className="text-[10px] text-primary hover:underline">All</button>
+                      <span className="text-muted-foreground">·</span>
+                      <button onClick={() => setAllCommodities(false)} className="text-[10px] text-muted-foreground hover:text-foreground">None</button>
+                    </div>
+                  </div>
+                  <div className="max-h-72 space-y-0.5 overflow-y-auto">
+                    {COMMODITIES.map((c) => {
+                      const checked = active.has(c);
+                      return (
+                        <label key={c} className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-1.5 py-1.5 text-xs hover:bg-secondary/70">
+                          <span className="flex items-center gap-2">
+                            <Checkbox checked={checked} onCheckedChange={() => toggleCommodity(c)} />
+                            <span className="h-2.5 w-2.5 rounded-sm" style={{ background: COMMODITY_COLORS[c] }} />
+                            {c}
+                          </span>
+                          {checked && <Check className="h-3 w-3 text-primary" />}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            <div className="pointer-events-auto flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setMapMode((m) => (m === "dark" ? "light" : "dark"))}
+                className="h-8 gap-1.5 border-border bg-background/70 backdrop-blur"
+                title={`Switch to ${mapMode === "dark" ? "light" : "dark"} map`}
+              >
+                {mapMode === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+                {mapMode === "dark" ? "Light" : "Dark"}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={resetLayout}
+                className="h-8 gap-1.5 border-border bg-background/70 backdrop-blur"
+                title="Reset panel layout"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Reset layout
+              </Button>
+            </div>
           </div>
 
-          {settings.showCommodityCard && (
-            <div className="pointer-events-none absolute left-6 top-20 z-20 hidden md:block">
-              <FloatingCommodityCard />
+          {/* Draggable / resizable grid overlay */}
+          <div className="pointer-events-none absolute inset-0 z-10 px-4 pb-4 pt-16">
+            <div className="pointer-events-auto h-full w-full">
+              <DashboardGrid panels={panels} />
             </div>
-          )}
-
-          {settings.showProductionCard && !selected && (
-            <div className="pointer-events-none absolute right-6 top-20 z-20 hidden md:block">
-              <FloatingProductionCard />
-            </div>
-          )}
-
-          {selected && (
-            <div className="pointer-events-none absolute right-6 top-20 bottom-[200px] z-30 hidden md:block">
-              <SiteDetailPanel site={selected} onClose={() => setSelected(null)} />
-            </div>
-          )}
-
-          {settings.showStatusPanels && (
-            <div className="pointer-events-none absolute inset-x-6 bottom-6 z-20">
-              <div className="pointer-events-auto">
-                <StatusPanels />
-              </div>
-            </div>
-          )}
+          </div>
 
           {newsOpen && (
             <>
-              <div
-                className="absolute inset-0 z-30 bg-black/30 backdrop-blur-[2px]"
-                onClick={() => setNewsOpen(false)}
-              />
+              <div className="absolute inset-0 z-30 bg-black/30 backdrop-blur-[2px]" onClick={() => setNewsOpen(false)} />
               <aside className="absolute right-3 top-3 bottom-3 z-40 w-[380px] max-w-[92vw] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
-                {newsLoading ? (
-                  <NewsSkeleton />
-                ) : (
-                  <NewsRail onUpgrade={() => setUpgradeOpen(true)} onClose={() => setNewsOpen(false)} />
-                )}
+                {newsLoading ? <NewsSkeleton /> : <NewsRail onUpgrade={() => setUpgradeOpen(true)} onClose={() => setNewsOpen(false)} />}
               </aside>
             </>
           )}

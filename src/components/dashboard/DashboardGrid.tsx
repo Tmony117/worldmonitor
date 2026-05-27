@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { GridLayout, useContainerWidth } from "react-grid-layout";
 import { GripVertical, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,8 +12,7 @@ type PanelDef = {
 };
 
 export function DashboardGrid({ panels }: { panels: PanelDef[] }) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const width = useContainerWidth(containerRef);
+  const { width, containerRef, mounted } = useContainerWidth({ initialWidth: 1200 });
   const { layout, save } = useDashboardLayout();
 
   // Only include layout entries for panels currently rendered
@@ -22,7 +21,7 @@ export function DashboardGrid({ panels }: { panels: PanelDef[] }) {
 
   return (
     <div ref={containerRef} className="h-full w-full">
-      {width > 0 && (
+      {mounted && (
         <GridLayout
           width={width}
           layout={activeLayout}

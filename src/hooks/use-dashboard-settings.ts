@@ -17,6 +17,8 @@ export type DashboardSettings = {
   density: Density;
   units: "metric" | "imperial";
   currency: "USD" | "EUR" | "ZAR";
+  rowHeight: number;
+  snapToGrid: boolean;
 };
 
 export const DEFAULTS: DashboardSettings = {
@@ -31,6 +33,8 @@ export const DEFAULTS: DashboardSettings = {
   density: "comfortable",
   units: "metric",
   currency: "USD",
+  rowHeight: 36,
+  snapToGrid: true,
 };
 
 function read(): DashboardSettings {

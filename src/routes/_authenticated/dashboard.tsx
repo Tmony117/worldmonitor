@@ -148,15 +148,19 @@ function Dashboard() {
         />
 
         <main className="relative flex-1 overflow-hidden">
-          {/* Map as page background */}
-          <MapBackground
-            selectedId={selected?.id ?? null}
-            onSelect={setSelected}
-            activeCommodities={active}
-            variant={mapMode}
-            showVignette={settings.showVignette}
-            interactive={mapInteractive}
-          />
+          {/* Map as page background (client-only to avoid SSR `window` errors from Leaflet) */}
+          {mounted && (
+            <Suspense fallback={<div className="absolute inset-0 bg-background" />}>
+              <MapBackground
+                selectedId={selected?.id ?? null}
+                onSelect={setSelected}
+                activeCommodities={active}
+                variant={mapMode}
+                showVignette={settings.showVignette}
+                interactive={mapInteractive}
+              />
+            </Suspense>
+          )}
 
           {/* Floating top toolbar */}
           <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 p-4">

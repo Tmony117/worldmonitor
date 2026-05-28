@@ -151,6 +151,7 @@ function Dashboard() {
             activeCommodities={active}
             variant={mapMode}
             showVignette={settings.showVignette}
+            interactive={mapInteractive}
           />
 
           {/* Floating top toolbar */}
@@ -195,6 +196,46 @@ function Dashboard() {
             </div>
 
             <div className="pointer-events-auto flex items-center gap-2">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" variant="outline" className="h-8 gap-1.5 border-border bg-background/70 backdrop-blur" title="Layout presets">
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                    Layout
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuLabel className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                    Presets
+                  </DropdownMenuLabel>
+                  {(Object.keys(PRESET_LABELS) as LayoutPreset[]).map((p) => (
+                    <DropdownMenuItem
+                      key={p}
+                      onSelect={() => {
+                        applyPreset(p);
+                        toast.success(`Applied ${PRESET_LABELS[p]} layout`);
+                      }}
+                    >
+                      {PRESET_LABELS[p]}
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => { resetLayout(); toast.success("Layout reset"); }}>
+                    <RotateCcw className="mr-2 h-3.5 w-3.5" /> Reset layout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <Button
+                size="sm"
+                variant={mapInteractive ? "default" : "outline"}
+                onClick={() => setMapInteractive((v) => !v)}
+                className="h-8 gap-1.5 border-border bg-background/70 backdrop-blur"
+                title={mapInteractive ? "Disable map interaction" : "Enable map interaction"}
+              >
+                {mapInteractive ? <Hand className="h-3.5 w-3.5" /> : <MousePointerClick className="h-3.5 w-3.5" />}
+                {mapInteractive ? "Interactive" : "Locked"}
+              </Button>
+
               <Button
                 size="sm"
                 variant="outline"
@@ -205,22 +246,30 @@ function Dashboard() {
                 {mapMode === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
                 {mapMode === "dark" ? "Light" : "Dark"}
               </Button>
+
               <Button
                 size="sm"
                 variant="outline"
-                onClick={resetLayout}
+                onClick={() => setFullscreen((v) => !v)}
                 className="h-8 gap-1.5 border-border bg-background/70 backdrop-blur"
-                title="Reset panel layout"
+                title={fullscreen ? "Show panels" : "Hide panels for map fullscreen"}
               >
-                <RotateCcw className="h-3.5 w-3.5" />
-                Reset layout
+                {fullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                {fullscreen ? "Show panels" : "Fullscreen"}
               </Button>
             </div>
           </div>
 
           {/* Draggable / resizable grid overlay */}
-          <div className="pointer-events-none absolute inset-0 z-10 px-4 pb-4 pt-16">
-            <div className="pointer-events-auto h-full w-full">
+          <div
+            className={`pointer-events-none absolute inset-0 z-10 px-4 pb-4 pt-16 transition-all duration-500 ease-out ${
+              fullscreen
+                ? "-translate-y-4 scale-95 opacity-0"
+                : "translate-y-0 scale-100 opacity-100"
+            }`}
+            aria-hidden={fullscreen}
+          >
+            <div className={`h-full w-full ${fullscreen ? "pointer-events-none" : "pointer-events-auto"}`}>
               <DashboardGrid panels={panels} />
             </div>
           </div>

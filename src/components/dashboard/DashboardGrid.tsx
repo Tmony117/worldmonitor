@@ -1,7 +1,8 @@
 import { type ReactNode } from "react";
 import { GridLayout, useContainerWidth } from "react-grid-layout";
 import { GripVertical } from "lucide-react";
-import { COLS, ROW_HEIGHT, useDashboardLayout, type PanelId } from "@/hooks/use-dashboard-layout";
+import { COLS, useDashboardLayout, type PanelId } from "@/hooks/use-dashboard-layout";
+import { useDashboardSettings } from "@/hooks/use-dashboard-settings";
 
 type PanelDef = {
   id: PanelId;
@@ -11,9 +12,11 @@ type PanelDef = {
 export function DashboardGrid({ panels }: { panels: PanelDef[] }) {
   const { width, containerRef, mounted } = useContainerWidth({ initialWidth: 1200 });
   const { layout, save } = useDashboardLayout();
+  const { settings } = useDashboardSettings();
 
   const visibleIds = new Set(panels.map((p) => p.id));
   const activeLayout = layout.filter((l) => visibleIds.has(l.i as PanelId));
+  const margin: [number, number] = settings.snapToGrid ? [12, 12] : [6, 6];
 
   return (
     <div ref={containerRef} className="h-full w-full">
@@ -23,8 +26,8 @@ export function DashboardGrid({ panels }: { panels: PanelDef[] }) {
           layout={activeLayout}
           gridConfig={{
             cols: COLS,
-            rowHeight: ROW_HEIGHT,
-            margin: [12, 12],
+            rowHeight: settings.rowHeight,
+            margin,
             containerPadding: [0, 0],
             maxRows: Infinity,
           }}
@@ -40,7 +43,6 @@ export function DashboardGrid({ panels }: { panels: PanelDef[] }) {
           {panels.map((p) => (
             <div key={p.id} className="group relative">
               <div className="absolute inset-0 overflow-hidden">{p.render()}</div>
-              {/* Floating drag handle — appears top-center on hover */}
               <div
                 className="lov-drag-handle absolute left-1/2 top-1 z-50 flex h-5 w-12 -translate-x-1/2 items-center justify-center rounded-b-md bg-card/90 text-muted-foreground opacity-0 shadow ring-1 ring-border transition-opacity group-hover:opacity-100"
                 aria-label="Drag to move"

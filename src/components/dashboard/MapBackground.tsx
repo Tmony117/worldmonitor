@@ -18,6 +18,7 @@ type Props = {
   activeCommodities: Set<Commodity>;
   variant: "dark" | "light";
   showVignette?: boolean;
+  interactive?: boolean;
 };
 
 const TILES = {
@@ -49,6 +50,7 @@ export function MapBackground({
   activeCommodities,
   variant,
   showVignette = true,
+  interactive = false,
 }: Props) {
   const selected = useMemo(() => SITES.find((s) => s.id === selectedId) ?? null, [selectedId]);
   const tile = TILES[variant];
@@ -67,7 +69,12 @@ export function MapBackground({
         worldCopyJump
         zoomControl={false}
         attributionControl
-        scrollWheelZoom
+        scrollWheelZoom={interactive}
+        dragging={interactive}
+        doubleClickZoom={interactive}
+        touchZoom={interactive}
+        boxZoom={interactive}
+        keyboard={interactive}
         style={{ height: "100%", width: "100%" }}
       >
         <TileLayer url={tile.url} attribution={tile.attribution} subdomains={tile.subdomains} />

@@ -80,6 +80,8 @@ function Dashboard() {
   const [mapMode, setMapMode] = useState<"dark" | "light">("dark");
   const [mapInteractive, setMapInteractive] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const { settings } = useDashboardSettings();
   const { reset: resetLayout, applyPreset } = useDashboardLayout();

@@ -262,14 +262,14 @@ function Dashboard() {
 
           {/* Draggable / resizable grid overlay */}
           <div
-            className={`pointer-events-none absolute inset-0 z-10 px-4 pb-4 pt-16 transition-all duration-500 ease-out ${
+            className={`pointer-events-none absolute inset-0 z-10 overflow-y-auto overflow-x-hidden px-4 pb-4 pt-16 transition-all duration-500 ease-out ${
               fullscreen
                 ? "-translate-y-4 scale-95 opacity-0"
                 : "translate-y-0 scale-100 opacity-100"
             }`}
             aria-hidden={fullscreen}
           >
-            <div className={`h-full w-full ${fullscreen ? "pointer-events-none" : "pointer-events-auto"}`}>
+            <div className="pointer-events-none min-h-full w-full">
               <DashboardGrid panels={panels} />
             </div>
           </div>

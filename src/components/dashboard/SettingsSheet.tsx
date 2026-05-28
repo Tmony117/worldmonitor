@@ -197,6 +197,29 @@ export function SettingsSheet({
                 </SelectContent>
               </Select>
             </div>
+
+            <div className="space-y-2 rounded-md border border-border/60 bg-card/40 p-3">
+              <div className="flex items-center justify-between">
+                <Label className="text-sm">Grid row height</Label>
+                <span className="font-mono text-xs text-muted-foreground">{settings.rowHeight}px</span>
+              </div>
+              <Slider
+                min={20}
+                max={80}
+                step={2}
+                value={[settings.rowHeight]}
+                onValueChange={([v]) => update("rowHeight", v)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Larger rows make panels easier to resize on big screens.
+              </p>
+            </div>
+
+            <Toggle
+              k="snapToGrid"
+              label="Snap to grid"
+              hint="When off, panels move with finer spacing for free-form layouts."
+            />
           </TabsContent>
         </Tabs>
 

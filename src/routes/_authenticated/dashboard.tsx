@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { AppSidebar } from "@/components/dashboard/AppSidebar";
 import { Topbar } from "@/components/dashboard/Topbar";
-import { MapBackground } from "@/components/dashboard/MapBackground";
+const MapBackground = lazy(() =>
+  import("@/components/dashboard/MapBackground").then((m) => ({ default: m.MapBackground })),
+);
 import { NewsRail } from "@/components/dashboard/NewsRail";
 import { SiteDetailPanel } from "@/components/dashboard/SiteDetailPanel";
 import { UpgradeDialog } from "@/components/dashboard/UpgradeDialog";

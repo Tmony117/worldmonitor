@@ -23,11 +23,36 @@ import { NewsSkeleton } from "@/components/dashboard/skeletons";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
-import { SlidersHorizontal, Check, RotateCcw, Sun, Moon } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  SlidersHorizontal,
+  Check,
+  RotateCcw,
+  Sun,
+  Moon,
+  LayoutGrid,
+  Maximize2,
+  Minimize2,
+  MousePointerClick,
+  Hand,
+} from "lucide-react";
 import { COMMODITIES, COMMODITY_COLORS, type Commodity } from "@/data/commodities";
 import type { MineralSite } from "@/data/sites";
 import { useDashboardSettings } from "@/hooks/use-dashboard-settings";
-import { useDashboardLayout, type PanelId } from "@/hooks/use-dashboard-layout";
+import {
+  useDashboardLayout,
+  PRESET_LABELS,
+  type PanelId,
+  type LayoutPreset,
+} from "@/hooks/use-dashboard-layout";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — AfriMin" }] }),
@@ -51,9 +76,11 @@ function Dashboard() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [mapMode, setMapMode] = useState<"dark" | "light">("dark");
+  const [mapInteractive, setMapInteractive] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
 
   const { settings } = useDashboardSettings();
-  const { reset: resetLayout } = useDashboardLayout();
+  const { reset: resetLayout, applyPreset } = useDashboardLayout();
   const newsLoading = useFakeLoad(1100);
 
   useEffect(() => {

@@ -44,6 +44,48 @@ function FlyToSelected({ site }: { site: MineralSite | null }) {
   return null;
 }
 
+function SyncInteractivity({ interactive }: { interactive: boolean }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const interactions = [
+      map.dragging,
+      map.scrollWheelZoom,
+      map.doubleClickZoom,
+      map.touchZoom,
+      map.boxZoom,
+      map.keyboard,
+      map.tap,
+    ].filter(Boolean) as Array<{ enable: () => void; disable: () => void }>;
+
+    interactions.forEach((interaction) => {
+      if (interactive) interaction.enable();
+      else interaction.disable();
+    });
+
+    const container = map.getContainer();
+    container.style.cursor = interactive ? "grab" : "default";
+
+    const onDragStart = () => {
+      container.style.cursor = "grabbing";
+    };
+
+    const onDragEnd = () => {
+      container.style.cursor = interactive ? "grab" : "default";
+    };
+
+    map.on("dragstart", onDragStart);
+    map.on("dragend", onDragEnd);
+
+    return () => {
+      map.off("dragstart", onDragStart);
+      map.off("dragend", onDragEnd);
+    };
+  }, [interactive, map]);
+
+  return null;
+}
+
 export function MapBackground({
   selectedId,
   onSelect,
@@ -78,6 +120,7 @@ export function MapBackground({
         style={{ height: "100%", width: "100%" }}
       >
         <TileLayer url={tile.url} attribution={tile.attribution} subdomains={tile.subdomains} />
+        <SyncInteractivity interactive={interactive} />
         <FlyToSelected site={selected} />
         {visible.map((s) => {
           const isSel = s.id === selectedId;

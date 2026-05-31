@@ -19,9 +19,10 @@ export function DashboardGrid({ panels }: { panels: PanelDef[] }) {
   const margin: [number, number] = settings.snapToGrid ? [12, 12] : [6, 6];
 
   return (
-    <div ref={containerRef} className="h-full w-full">
+    <div ref={containerRef} className="pointer-events-none h-full w-full">
       {mounted && (
         <GridLayout
+          className="pointer-events-none"
           width={width}
           layout={activeLayout}
           gridConfig={{

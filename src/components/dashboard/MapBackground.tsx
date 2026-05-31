@@ -48,6 +48,10 @@ function SyncInteractivity({ interactive }: { interactive: boolean }) {
   const map = useMap();
 
   useEffect(() => {
+    const tap = (map as L.Map & {
+      tap?: { enable: () => void; disable: () => void };
+    }).tap;
+
     const interactions = [
       map.dragging,
       map.scrollWheelZoom,
@@ -55,7 +59,7 @@ function SyncInteractivity({ interactive }: { interactive: boolean }) {
       map.touchZoom,
       map.boxZoom,
       map.keyboard,
-      map.tap,
+      tap,
     ].filter(Boolean) as Array<{ enable: () => void; disable: () => void }>;
 
     interactions.forEach((interaction) => {

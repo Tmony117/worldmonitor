@@ -9,7 +9,13 @@ type PanelDef = {
   render: () => ReactNode;
 };
 
-export function DashboardGrid({ panels }: { panels: PanelDef[] }) {
+export function DashboardGrid({
+  panels,
+  disabled = false,
+}: {
+  panels: PanelDef[];
+  disabled?: boolean;
+}) {
   const { width, containerRef, mounted } = useContainerWidth({ initialWidth: 1200 });
   const { layout, save } = useDashboardLayout();
   const { settings } = useDashboardSettings();
@@ -42,10 +48,15 @@ export function DashboardGrid({ panels }: { panels: PanelDef[] }) {
           onLayoutChange={save}
         >
           {panels.map((p) => (
-            <div key={p.id} className="group pointer-events-auto relative">
+            <div
+              key={p.id}
+              className={`group relative ${disabled ? "pointer-events-none" : "pointer-events-auto"}`}
+            >
               <div className="absolute inset-0 overflow-hidden">{p.render()}</div>
               <div
-                className="lov-drag-handle absolute left-1/2 top-1 z-50 flex h-5 w-12 -translate-x-1/2 cursor-grab items-center justify-center rounded-b-md bg-card/90 text-muted-foreground opacity-0 shadow ring-1 ring-border transition-opacity group-hover:opacity-100 active:cursor-grabbing"
+                className={`lov-drag-handle absolute left-1/2 top-1 z-50 h-5 w-12 -translate-x-1/2 items-center justify-center rounded-b-md bg-card/90 text-muted-foreground shadow ring-1 ring-border transition-opacity active:cursor-grabbing ${
+                  disabled ? "pointer-events-none hidden opacity-0" : "flex opacity-0 group-hover:opacity-100"
+                }`}
                 aria-label="Drag to move"
               >
                 <GripVertical className="h-3 w-3 rotate-90" />

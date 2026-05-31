@@ -277,7 +277,7 @@ function Dashboard() {
             }`}
             aria-hidden={fullscreen}
           >
-            <div className="min-h-full w-full">
+            <div className="pointer-events-none min-h-full w-full">
               <DashboardGrid panels={panels} />
             </div>
           </div>

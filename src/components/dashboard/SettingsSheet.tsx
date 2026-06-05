@@ -220,6 +220,11 @@ export function SettingsSheet({
               label="Snap to grid"
               hint="When off, panels move with finer spacing for free-form layouts."
             />
+            <Toggle
+              k="verticalGravity"
+              label="Vertical gravity compaction"
+              hint="When on, panels automatically snap upwards to fill empty space."
+            />
           </TabsContent>
         </Tabs>
 

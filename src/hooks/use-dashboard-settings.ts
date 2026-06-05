@@ -16,9 +16,10 @@ export type DashboardSettings = {
   mapStyle: MapStyle;
   density: Density;
   units: "metric" | "imperial";
-  currency: "USD" | "EUR" | "ZAR";
+  currency: "USD" | "EUR" | "ZAR" | "GHS";
   rowHeight: number;
   snapToGrid: boolean;
+  verticalGravity: boolean;
 };
 
 export const DEFAULTS: DashboardSettings = {
@@ -35,6 +36,7 @@ export const DEFAULTS: DashboardSettings = {
   currency: "USD",
   rowHeight: 36,
   snapToGrid: true,
+  verticalGravity: false,
 };
 
 function read(): DashboardSettings {

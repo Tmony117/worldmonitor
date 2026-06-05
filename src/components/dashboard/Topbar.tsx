@@ -1,5 +1,6 @@
-import { Search, Bell, LogOut, Sparkles, Newspaper } from "lucide-react";
+import { Search, Bell, LogOut, Sparkles, Newspaper, Sun, Moon } from "lucide-react";
 import { useEffect, useState } from "react";
+import type { DeepDiveModal } from "@/components/dashboard/DeepDiveModals";
 import { useNavigate } from "@tanstack/react-router";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -17,10 +18,24 @@ import { BrandMark } from "@/components/brand-mark";
 import { KpiChips } from "@/components/dashboard/KpiChips";
 import { useAuth } from "@/hooks/use-auth";
 import { useDashboardSettings } from "@/hooks/use-dashboard-settings";
+import { useTheme } from "@/hooks/use-theme";
 
-export function Topbar({ onUpgrade, onToggleNews, onOpenSettings }: { onUpgrade: () => void; onToggleNews?: () => void; onOpenSettings?: () => void }) {
+export function Topbar({
+  onUpgrade,
+  onToggleNews,
+  onOpenSettings,
+  onOpenAccountSettings,
+  onOpenDeepDive,
+}: {
+  onUpgrade: () => void;
+  onToggleNews?: () => void;
+  onOpenSettings?: () => void;
+  onOpenAccountSettings?: () => void;
+  onOpenDeepDive?: (modal: DeepDiveModal) => void;
+}) {
   const { settings } = useDashboardSettings();
   const { user, logout, downgrade } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -37,7 +52,7 @@ export function Topbar({ onUpgrade, onToggleNews, onOpenSettings }: { onUpgrade:
 
       {settings.showKpis && (
         <div className="ml-4">
-          <KpiChips />
+          <KpiChips onChipClick={onOpenDeepDive} />
         </div>
       )}
 
@@ -84,6 +99,16 @@ export function Topbar({ onUpgrade, onToggleNews, onOpenSettings }: { onUpgrade:
           </Button>
         )}
 
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={toggleTheme}
+          className="h-9 w-9 text-muted-foreground hover:text-foreground"
+          title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+        >
+          {theme === "dark" ? <Sun className="h-[18px] w-[18px] text-amber-500" /> : <Moon className="h-[18px] w-[18px] text-sky-400" />}
+        </Button>
+
         <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground">
           <Bell className="h-[18px] w-[18px]" />
         </Button>
@@ -104,7 +129,7 @@ export function Topbar({ onUpgrade, onToggleNews, onOpenSettings }: { onUpgrade:
               <span className="text-xs font-normal text-muted-foreground">{user?.email}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => onOpenSettings?.()}>Account settings</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onOpenAccountSettings?.()}>Account settings</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => onOpenSettings?.()}>Dashboard preferences</DropdownMenuItem>
             <DropdownMenuItem>Billing</DropdownMenuItem>
             {isPro && (

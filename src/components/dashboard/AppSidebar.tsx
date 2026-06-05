@@ -16,7 +16,7 @@ const items = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/dashboard" as const, pro: false },
   { label: "Sites", icon: MapIcon, to: "/dashboard" as const, pro: false },
   { label: "News", icon: Newspaper, to: "/dashboard" as const, pro: false },
-  { label: "Reports", icon: FileBarChart, to: "/dashboard" as const, pro: true },
+  { label: "Reports", icon: FileBarChart, to: "/reports" as const, pro: true },
 ];
 
 export function AppSidebar({

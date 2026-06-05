@@ -20,7 +20,7 @@ export function FloatingCommodityCard() {
       <div className="flex items-start justify-between">
         <div>
           <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-            Active sites
+            Active Concessions
           </div>
           <div className="mt-1 flex items-baseline gap-1.5 font-display">
             <span className="text-3xl font-semibold tabular">{total}</span>

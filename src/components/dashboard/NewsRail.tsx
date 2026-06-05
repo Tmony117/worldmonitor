@@ -24,6 +24,7 @@ import {
   Volume2,
   Bookmark,
   Share2,
+  Pin,
 } from "lucide-react";
 import { NEWS, type NewsArticle } from "@/data/news";
 import { useAuth } from "@/hooks/use-auth";
@@ -34,9 +35,13 @@ import { toast } from "sonner";
 export function NewsRail({
   onUpgrade,
   onClose,
+  onPinArticle,
+  pinnedIds,
 }: {
   onUpgrade: () => void;
   onClose?: () => void;
+  onPinArticle?: (article: NewsArticle, type: "brief" | "video") => void;
+  pinnedIds?: Set<string>;
 }) {
   const { user } = useAuth();
   const isPro = user?.tier === "pro";
@@ -148,6 +153,8 @@ export function NewsRail({
                     article={a}
                     locked={a.proOnly && !isPro}
                     onUpgrade={onUpgrade}
+                    onPin={onPinArticle ? () => onPinArticle(a, "brief") : undefined}
+                    isPinned={pinnedIds?.has(`brief-${a.id}`) ?? false}
                   />
                 ))}
               </div>
@@ -170,6 +177,8 @@ export function NewsRail({
                     locked={a.proOnly && !isPro}
                     onPlay={() => setOpenVideo(a)}
                     onUpgrade={onUpgrade}
+                    onPin={onPinArticle ? () => onPinArticle(a, "video") : undefined}
+                    isPinned={pinnedIds?.has(`video-${a.id}`) ?? false}
                   />
                 ))}
               </div>
@@ -198,14 +207,35 @@ function BriefCard({
   article,
   locked,
   onUpgrade,
+  onPin,
+  isPinned,
 }: {
   article: NewsArticle;
   locked: boolean;
   onUpgrade: () => void;
+  onPin?: () => void;
+  isPinned?: boolean;
 }) {
   const [saved, setSaved] = useState(false);
   return (
-    <div className="group relative rounded-lg border border-border bg-background/60 p-3 transition-colors hover:border-primary/40">
+    <div
+      onClick={() => {
+        if (locked) {
+          onUpgrade();
+          return;
+        }
+        if (onPin) {
+          onPin();
+          toast.success(isPinned ? "Removed from dashboard" : "Brief pinned to dashboard");
+        }
+      }}
+      className={cn(
+        "group relative rounded-lg border bg-background/60 p-3 transition-all duration-200 cursor-pointer select-none active:scale-[0.98]",
+        isPinned
+          ? "border-accent bg-accent/5 shadow-[0_0_12px_rgba(var(--accent-rgb),0.05)]"
+          : "border-border hover:border-primary/45 hover:bg-background/80"
+      )}
+    >
       <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-widest">
         <Sparkles className="h-3 w-3 text-accent" />
         <span className="text-accent">AI Summary</span>
@@ -230,6 +260,17 @@ function BriefCard({
           <span className="flex items-center gap-1">
             <Clock className="h-2.5 w-2.5" /> {article.publishedAt}
           </span>
+          {onPin && (
+            <div
+              className={cn(
+                "transition-colors text-muted-foreground/60 group-hover:text-foreground",
+                isPinned && "text-accent",
+              )}
+              title={isPinned ? "Pinned to dashboard" : "Click card to pin to dashboard"}
+            >
+              <Pin className={cn("h-3 w-3", isPinned && "fill-current")} />
+            </div>
+          )}
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -238,7 +279,7 @@ function BriefCard({
             }}
             className={cn(
               "transition-colors hover:text-foreground",
-              saved && "text-accent",
+              saved ? "text-accent" : "text-muted-foreground",
             )}
             aria-label="Save brief"
           >
@@ -248,10 +289,13 @@ function BriefCard({
       </div>
 
       {locked && (
-        <div className="absolute inset-0 grid place-items-center rounded-lg bg-card/70 backdrop-blur-[2px]">
+        <div className="absolute inset-0 grid place-items-center rounded-lg bg-card/75 backdrop-blur-[2.5px]">
           <Button
             size="sm"
-            onClick={onUpgrade}
+            onClick={(e) => {
+              e.stopPropagation();
+              onUpgrade();
+            }}
             className="bg-accent text-accent-foreground hover:bg-accent/90"
           >
             <Lock className="mr-1.5 h-3.5 w-3.5" /> Unlock with Pro
@@ -267,19 +311,44 @@ function VideoCard({
   locked,
   onPlay,
   onUpgrade,
+  onPin,
+  isPinned,
 }: {
   article: NewsArticle;
   locked: boolean;
   onPlay: () => void;
   onUpgrade: () => void;
+  onPin?: () => void;
+  isPinned?: boolean;
 }) {
   const mm = String(Math.floor(article.durationSec / 60)).padStart(1, "0");
   const ss = String(article.durationSec % 60).padStart(2, "0");
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-background/60">
+    <div
+      onClick={() => {
+        if (locked) {
+          onUpgrade();
+          return;
+        }
+        if (onPin) {
+          onPin();
+          toast.success(isPinned ? "Removed from dashboard" : "Video pinned to dashboard");
+        }
+      }}
+      className={cn(
+        "overflow-hidden rounded-lg border bg-background/60 transition-all duration-200 cursor-pointer select-none active:scale-[0.98]",
+        isPinned
+          ? "border-accent bg-accent/5 shadow-[0_0_12px_rgba(var(--accent-rgb),0.05)]"
+          : "border-border hover:border-primary/45 hover:bg-background/80"
+      )}
+    >
       <button
-        onClick={locked ? onUpgrade : onPlay}
-        className="group relative block w-full"
+        onClick={(e) => {
+          e.stopPropagation();
+          if (locked) onUpgrade();
+          else onPlay();
+        }}
+        className="group relative block w-full cursor-pointer"
       >
         <div className="relative aspect-video overflow-hidden bg-secondary">
           <img
@@ -320,9 +389,22 @@ function VideoCard({
         <div className="text-sm font-medium leading-snug">{article.title}</div>
         <div className="mt-1.5 flex items-center justify-between text-[10px] uppercase tracking-widest text-muted-foreground">
           <span>{article.source}</span>
-          <span className="flex items-center gap-1">
-            {article.country} <ExternalLink className="h-2.5 w-2.5" />
-          </span>
+          <div className="flex items-center gap-2">
+            {onPin && (
+              <div
+                className={cn(
+                  "transition-colors text-muted-foreground/60 group-hover:text-foreground",
+                  isPinned && "text-accent",
+                )}
+                title={isPinned ? "Pinned to dashboard" : "Click card to pin to dashboard"}
+              >
+                <Pin className={cn("h-3 w-3", isPinned && "fill-current")} />
+              </div>
+            )}
+            <span className="flex items-center gap-1">
+              {article.country} <ExternalLink className="h-2.5 w-2.5" />
+            </span>
+          </div>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { MoreHorizontal, AlertTriangle, ArrowRight } from "lucide-react";
 import { SITES } from "@/data/sites";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 const statusBreakdown = [
   { label: "Producing", color: "var(--primary)", pct: 64 },
@@ -33,7 +34,9 @@ function Panel({
           </button>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto">{children}</div>
+      <ScrollArea className="min-h-0 flex-1">
+        {children}
+      </ScrollArea>
     </div>
   );
 }
@@ -199,3 +202,108 @@ export function StatusPanels() {
     </div>
   );
 }
+
+// 🗺️ New Panel: ArcGIS Geospatial & Environmental Overlays
+export function ArcGISSpatialPanel() {
+  return (
+    <Panel
+      title="ArcGIS Geospatial & Climate Layers"
+      right={<span className="text-[10px] font-mono text-primary font-bold uppercase tracking-wider bg-primary/10 px-1.5 py-0.5 rounded border border-primary/20">ArcGIS Live</span>}
+    >
+      <div className="space-y-3 p-1">
+        {/* Energy Grid Stress */}
+        <div className="rounded-lg border border-border/40 bg-secondary/25 p-2">
+          <div className="flex justify-between text-xs font-semibold">
+            <span>Energy Grid Congestion</span>
+            <span className="text-destructive font-mono text-[10px] uppercase">Severe Strain</span>
+          </div>
+          <p className="mt-1 text-[10px] text-muted-foreground">RSA Eskom load shedding: Stage 4 active. Zimbabwe ZESA hydro grid: 32% capacity.</p>
+          <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-secondary">
+            <div className="h-full bg-destructive rounded-full" style={{ width: "82%" }} />
+          </div>
+        </div>
+
+        {/* Forest & Land Change */}
+        <div className="rounded-lg border border-border/40 bg-secondary/25 p-2">
+          <div className="flex justify-between text-xs font-semibold">
+            <span>Deforestation Index</span>
+            <span className="text-accent font-mono text-[10px] uppercase">+2.4% Loss YTD</span>
+          </div>
+          <p className="mt-1 text-[10px] text-muted-foreground">Concession canopy loss: Simandou corridor high deforestation (+2.8%). Bikita Lithium concession (+1.4%).</p>
+          <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-secondary">
+            <div className="h-full bg-accent rounded-full" style={{ width: "64%" }} />
+          </div>
+        </div>
+
+        {/* Climate & Flood Risks */}
+        <div className="rounded-lg border border-border/40 bg-secondary/25 p-2">
+          <div className="flex justify-between text-xs font-semibold">
+            <span>Climate Flood Threat</span>
+            <span className="text-primary font-mono text-[10px] uppercase">Stable</span>
+          </div>
+          <p className="mt-1 text-[10px] text-muted-foreground">Lowland flood warning active for DRC Kamoa-Kakula drainage line. Other regions nominal.</p>
+          <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-secondary">
+            <div className="h-full bg-primary rounded-full" style={{ width: "35%" }} />
+          </div>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
+// 🚢 New Panel: AIS Maritime & Port Queues
+export function AISTelemetryPanel() {
+  const activeVessels = [
+    { name: "MV African Ore", route: "Morebaya → Qingdao", cargo: "Iron Ore", speed: "14.2 kn", status: "En Route" },
+    { name: "Bulk Kariba", route: "Durban → Rotterdam", cargo: "Copper", speed: "0.2 kn", status: "Port Congested" },
+    { name: "MV Lobito Star", route: "Lobito → Baltimore", cargo: "Cobalt", speed: "15.6 kn", status: "Transiting" },
+  ];
+
+  return (
+    <Panel
+      title="AIS Marine Vessel Telemetry"
+      right={<span className="text-[10px] font-mono text-accent font-bold uppercase tracking-wider bg-accent/10 px-1.5 py-0.5 rounded border border-accent/20">AIS Active</span>}
+    >
+      <div className="space-y-3 p-1">
+        {/* Port queues */}
+        <div className="grid grid-cols-3 gap-1 text-center">
+          <div className="rounded-md border border-border/40 bg-secondary/35 p-1">
+            <div className="font-mono text-xs font-bold text-destructive">12.5d</div>
+            <div className="text-[9px] text-muted-foreground">Durban queue</div>
+          </div>
+          <div className="rounded-md border border-border/40 bg-secondary/35 p-1">
+            <div className="font-mono text-xs font-bold text-primary">1.5d</div>
+            <div className="text-[9px] text-muted-foreground">Lobito queue</div>
+          </div>
+          <div className="rounded-md border border-border/40 bg-secondary/35 p-1">
+            <div className="font-mono text-xs font-bold text-accent">4.2d</div>
+            <div className="text-[9px] text-muted-foreground">Morebaya queue</div>
+          </div>
+        </div>
+
+        {/* Vessel tracker */}
+        <div className="space-y-2">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Active Bulkers</div>
+          <ul className="divide-y divide-border/60">
+            {activeVessels.map((v, i) => (
+              <li key={i} className="flex items-center justify-between py-1.5 text-xs">
+                <div>
+                  <div className="font-semibold text-foreground flex items-center gap-1.5">
+                    <span className={`h-1.5 w-1.5 rounded-full ${v.status === "Port Congested" ? "bg-destructive animate-pulse" : "bg-primary animate-ping"}`} />
+                    {v.name}
+                  </div>
+                  <div className="text-[10px] text-muted-foreground">{v.route} · {v.cargo}</div>
+                </div>
+                <div className="text-right">
+                  <div className="font-mono text-[10px] font-semibold text-foreground">{v.speed}</div>
+                  <div className={`text-[9px] uppercase font-mono ${v.status === "Port Congested" ? "text-destructive" : "text-primary"}`}>{v.status}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
